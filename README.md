@@ -1,6 +1,7 @@
 <div align="center">
 
 # Credit Risk Intervention & Treatment Effect Analysis
+
 ### Fleetcor Account Management · Financial Analytics · Causal Inference
 
 [![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
@@ -9,48 +10,46 @@
 [![Pandas](https://img.shields.io/badge/Pandas-150458?style=flat-square&logo=pandas&logoColor=white)](https://pandas.pydata.org/)
 [![Status](https://img.shields.io/badge/Status-Complete-brightgreen?style=flat-square)]()
 
-**Domain:** Financial Risk Analytics · Customer Analytics · Causal Inference
-**Tools:** Python, Tableau, scikit-learn, Pandas
-**Role:** Data Analyst (End-to-End)
+| | |
+|---|---|
+| **Domain** | Financial Risk Analytics · Customer Analytics · Causal Inference |
+| **Tools** | Python, Tableau, scikit-learn, Pandas |
+| **Methods** | Propensity Score Matching, Ridge Regression, Random Forest |
+| **Role** | Data Analyst (End-to-End) |
 
 </div>
 
 ---
 
-## Executive Summary
+## The Business Problem
 
-This project quantifies the financial and behavioral impact of proactive credit treatments applied to high-risk commercial accounts at Fleetcor. Using predictive modeling and causal inference, the analysis answers three core business questions: how much financial loss was prevented, whether credit interventions accelerate customer churn, and which treatment strategies deliver the highest return with the lowest disengagement risk.
+Fleetcor manages millions of commercial fuel and fleet accounts. High-risk accounts accumulate credit exposure silently — the loss only becomes visible at write-off, by which point intervention is irrelevant. The credit team was applying proactive treatments (account restrictions, limit changes, unlocks) but had no rigorous evidence for whether those interventions were actually preventing losses or merely coinciding with accounts that would have recovered anyway.
 
-**Bottom line: proactive treatment of high-risk accounts prevented approximately $70M in write-offs while maintaining the majority of treated customers as active, revenue-generating accounts.**
+**The ask:** Quantify the true causal impact of credit treatments on write-off savings and customer retention. Make the case for scale — or kill the program if the data doesn't support it.
 
 ---
 
 ## Challenge
 
-Fleetcor's account management team faced a recurring problem: high-risk commercial accounts were accumulating exposure that only became visible at write-off — too late to intervene. The core analytical challenge was two-part.
+**Selection bias was the core analytical obstacle.** Treated and untreated accounts were not randomly assigned — the team had applied interventions based on judgment, which meant treated accounts were systematically different from untreated ones. A naive comparison of write-off rates between the two groups would have overestimated the treatment effect and produced a misleading business case.
 
-First, isolating the actual financial impact of interventions was difficult because treated and untreated accounts were not randomly assigned. Selection bias meant that simply comparing write-off rates would produce misleading conclusions about whether treatment caused the improvement or merely correlated with lower-risk profiles.
-
-Second, there was a legitimate business concern that aggressive credit interventions — account restrictions, unlocks, limit changes — might accelerate customer attrition even when they reduced financial exposure. The business needed evidence, not assumptions, to scale any treatment program.
+Second, there was a genuine strategic question about whether credit interventions accelerated churn even when they reduced financial exposure. Tightening account limits saves money in the short term but risks destroying the customer relationship. The business needed evidence on both dimensions simultaneously.
 
 ---
 
 ## Action
 
-**Data Preparation**
-Account-level transaction history, treatment records, write-off amounts, and customer activity flags were consolidated and cleaned using Pandas. Features were engineered to represent spend velocity, payment behavior, and account age.
+**Propensity Score Matching (PSM) — Correcting for Selection Bias**
+PSM was used to construct a statistically comparable control group: untreated accounts matched to treated accounts on all observable covariates (spend history, account segment, payment behavior, account age). This made the comparison causally defensible — approximating what would have been observed in a randomized experiment.
 
-**Causal Modeling: Propensity Score Matching (PSM)**
-To address selection bias, Propensity Score Matching was applied to construct a statistically comparable control group — untreated accounts that resembled treated accounts across all observable characteristics. This allowed treatment effect estimation to approximate what would have been observed under randomized assignment.
+**Ridge Regression — Average Treatment Effect**
+After matching, Ridge Regression estimated the Average Treatment Effect (ATE) on financial outcomes, controlling for remaining covariate differences. Regularization prevented overfitting on the moderately sized, correlated feature set. ATE: **-$785 per treated account** — meaning the intervention reduced expected loss by $785 per account on average, net of selection effects.
 
-**Predictive Modeling: Churn Classification**
-A Random Forest Classifier was trained to predict post-treatment customer attrition. Features included pre-treatment spend patterns, account segment, and treatment type. Model performance was evaluated using precision-recall to account for class imbalance in the attrition label.
+**Random Forest Classifier — Churn Prediction**
+A Random Forest Classifier was trained to predict which treated customers would disengage post-intervention. Model performance was evaluated on precision-recall (not accuracy alone) to account for class imbalance in the attrition label. Result: **89% accuracy** on held-out data.
 
-**Regression: Treatment Effect Quantification**
-Ridge Regression was used to estimate the average treatment effect (ATE) on financial outcomes, controlling for account-level covariates. The regularized regression approach prevented overfitting on a moderately sized dataset with correlated features.
-
-**Dashboard: Tableau**
-A Tableau dashboard was built to visualize write-off savings by treatment type, attrition rates by segment, and the spend/fuel volume trajectory of treated versus untreated accounts.
+**Tableau Dashboard — Stakeholder Reporting**
+An executive Tableau dashboard visualized write-off savings by treatment type, attrition by segment, and the spend/fuel volume trajectory of treated versus untreated high-risk accounts over time — enabling the account management team to monitor results without re-running analysis.
 
 ---
 
@@ -58,38 +57,45 @@ A Tableau dashboard was built to visualize write-off savings by treatment type, 
 
 | Metric | Value |
 |---|---|
-| Total write-off savings identified | ~$70.0M |
-| Average Treatment Effect (ATE) | -$785 per treated account |
-| Churn prediction model accuracy | 89% |
-| Overall post-treatment attrition rate | ~35% |
-| Spend/fuel volume decline (treated vs. untreated high-risk) | 5-7% vs. significantly higher |
+| Total write-off savings identified | **~$70.0M** |
+| Average Treatment Effect (ATE) | **-$785 per treated account** |
+| Churn prediction accuracy | **89%** |
+| Post-treatment attrition rate | **~35%** (concentrated in specific high-risk segments) |
+| Spend decline: treated vs. untreated high-risk | **5-7% vs. significantly higher** |
 
-**Key finding:** Unlocked accounts generated the highest absolute savings while retaining the largest share of active customers. Early intervention preserved customer value rather than simply closing accounts — a critical distinction for scaling the program.
+**The finding that mattered most:** Treated customers showed only a 5-7% decline in spend and fuel volume — substantially lower than comparable untreated high-risk accounts. Early intervention *preserved* customer value rather than forcing account closures. That distinction is what justified scaling the program.
 
-**Business recommendation:** Embed ML-based risk scoring into CRM workflows to trigger proactive treatment earlier, before accounts reach the high-risk threshold. The marginal cost of early intervention is substantially lower than the write-off exposure it prevents.
+**Strategic recommendation delivered:** Embed ML-based risk scoring into CRM workflows to trigger treatment before accounts reach the high-risk threshold. The marginal cost of early intervention is a fraction of the write-off exposure it prevents.
 
 ---
 
 ## Technical Architecture
 
 ```
-Raw Account Data
-        |
-        v
-Data Cleaning & Feature Engineering (Pandas)
-        |
-        v
-Propensity Score Matching -- Balanced Treatment/Control Groups
-        |
-        |---> Ridge Regression -- Average Treatment Effect (ATE)
-        |
-        +---> Random Forest Classifier -- Churn Probability Score
-                        |
-                        v
-              Tableau Dashboard (Write-Off Savings, Attrition, Spend Trends)
+Account Transaction History + Treatment Records + Write-Off Data
+                    |
+                    v
+    Feature Engineering (Pandas)
+    Spend velocity | Payment behavior | Account age | Segment flags
+                    |
+                    v
+    Propensity Score Matching
+    Balanced treatment/control groups on all observable covariates
+                    |
+          __________|__________
+         |                     |
+         v                     v
+    Ridge Regression      Random Forest Classifier
+    ATE: -$785/account    Churn probability: 89% accuracy
+         |                     |
+         |_____________________|
+                    |
+                    v
+    Tableau Dashboard
+    Write-off savings | Attrition by segment | Spend trajectory
 ```
 
-**Folder structure:**
+**Repository structure:**
 ```
 Finance-and-Credit/
 ├── notebooks/
@@ -103,22 +109,28 @@ Finance-and-Credit/
 
 ## Key Insights
 
-Proactive treatment consistently reduced actual losses versus expected retro losses across all treatment types — confirming that the intervention, not the account profile, drove the financial improvement. The 5-7% decline in treated customer spend was substantially lower than the comparable metric for high-risk untreated accounts, indicating that well-timed intervention preserves rather than destroys customer relationships. The concentration of churn in specific high-risk segments (not the general treated population) suggests that segment-specific treatment strategies would further improve retention outcomes.
+Proactive treatment consistently reduced actual losses versus expected retro losses across all treatment types — confirming that the intervention, not the account risk profile, drove the financial improvement. The PSM framework was critical: without it, the naive comparison would have overstated the ATE by attributing pre-existing differences in account quality to the treatment.
+
+The concentration of churn in specific high-risk segments (not the broad treated population) is a direct pointer for the next optimization: segment-specific treatment strategies would improve retention outcomes without materially reducing write-off savings.
+
+Unlocked accounts generated the highest absolute savings while retaining the largest share of active customers — the dominant treatment strategy on both dimensions, which has direct implications for how the program should be prioritized at scale.
 
 ---
 
 ## Methods Reference
 
-| Method | Purpose |
+| Method | Role in Analysis |
 |---|---|
-| Propensity Score Matching | Causal inference — control group construction |
-| Ridge Regression | Treatment effect estimation with regularization |
-| Random Forest Classifier | Churn probability prediction |
-| Feature Engineering | Spend velocity, payment behavior, segment flags |
-| Tableau | Executive dashboard and stakeholder reporting |
+| Propensity Score Matching | Causal identification — construct a valid counterfactual |
+| Ridge Regression | ATE estimation with regularization for correlated features |
+| Random Forest Classifier | Churn probability scoring with precision-recall optimization |
+| Feature Engineering | Spend velocity, payment patterns, account lifecycle features |
+| Tableau | Executive dashboard for ongoing program monitoring |
 
 ---
 
 <div align="center">
-<sub>Balasurya Chandana · Business & Data Analyst · <a href="https://linkedin.com/in/balasurya-chandana">LinkedIn</a></sub>
+
+**[Balasurya Chandana](https://linkedin.com/in/balasurya-chandana)** · Business & Data Analyst · [linkedin.com/in/balasurya-chandana](https://linkedin.com/in/balasurya-chandana)
+
 </div>
